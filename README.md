@@ -40,6 +40,16 @@
 | **3-Dot Quick Menu + Block Spotify Updates** | Minimal borderless top-left 3-dot menu (`Settings`, `Reload Spotify`, `Fullscreen`, and **Block Spotify Updates** with ready-to-copy PowerShell commands & instructions) that closes cleanly on any outside click or `Esc`. |
 | **Further Optimized** | Lighter rendering, reduced hover/animation overhead, no scroll-container blur stutter, and Linux/Windows image & compositor compatibility fixes. |
 
+### v2.0 Feature Showcase
+
+| One UI 9.5 Media Controls & Wavy Seekbar | Centered Clock & Aurora Visualizer |
+| :---: | :---: |
+| ![One UI 9.5 Media Controls](./assets/feature-playerbar.png) | ![Centered Clock Visualizer](./assets/feature-clock.png) |
+
+| Intertwined Arched Row 1 | 3-Dot Quick Menu + Block Updates |
+| :---: | :---: |
+| ![Intertwined Arched Row 1](./assets/feature-row1.jpg) | ![3-Dot Quick Menu](./assets/feature-menu.png) |
+
 ---
 
 ## ✨ Core Highlights
