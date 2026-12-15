@@ -1,0 +1,21 @@
+[
+  {
+    "name": "One UI Translucent Glass v2",
+    "description": "Lag-free, One UI-inspired translucent glass theme for Spicetify — floating frosted player pill, rounded panels, circular cover art, and dynamic album-art backdrop built for smooth scrolling on any PC.",
+    "preview": "preview.jpg",
+    "readme": "README.md",
+    "usercss": "user.css",
+    "schemes": "color.ini",
+    "include": [
+      "https://raw.githubusercontent.com/Kiyosenso/oneui-translucent-glass-v2/main/theme.js"
+    ],
+    "branch": "main",
+    "authors": [
+      {
+        "name": "Kiyosenso",
+        "url": "https://github.com/Kiyosenso"
+      }
+    ],
+    "tags": ["lag-free", "lightweight", "glass", "translucent", "oneui", "blur", "dark"]
+  }
+]
