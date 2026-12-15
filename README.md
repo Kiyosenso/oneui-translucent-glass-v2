@@ -77,19 +77,12 @@ Most glassmorphism Spotify themes apply live `backdrop-filter: blur(...)` across
 
 ## 📦 Installation
 
-### Method 1 — One-Line PowerShell Install (Windows, No Spicetify Required)
-Automatically installs Spicetify (if not already installed), downloads **One UI-tify**, and applies it to Spotify:
-
-```powershell
-irm "https://raw.githubusercontent.com/Kiyosenso/oneui-translucent-glass-v2/main/install.ps1" | iex
-```
-
-### Method 2 — Spicetify Marketplace
+### Method 1 — Spicetify Marketplace
 1. Open **Spotify** → **Marketplace** → **Themes**.
-2. Set the sort dropdown to **Newest** (or **Last Updated**) or search **`One UI Translucent Glass`**.
+2. Set the sort dropdown to **Newest** (or **Last Updated**) or search **`One UI-tify`**.
 3. Click **Install**.
 
-### Method 3 — Manual Install (Windows PowerShell)
+### Method 2 — Manual Install (Windows PowerShell)
 
 ```powershell
 $themeDir = Join-Path $env:APPDATA "spicetify\Themes\OneUI-Glass"

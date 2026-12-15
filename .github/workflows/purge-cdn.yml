@@ -9,6 +9,6 @@ jobs:
     steps:
       - name: Purge jsDelivr @main cache
         run: |
-          for f in manifest.json user.css theme.js color.ini install.ps1 restore.ps1 README.md; do
+          for f in manifest.json user.css theme.js color.ini restore.ps1 README.md; do
             curl -fsS "https://purge.jsdelivr.net/gh/${{ github.repository }}@main/$f" || true
           done
