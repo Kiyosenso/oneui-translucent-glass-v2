@@ -751,11 +751,17 @@
         hint.textContent = "Tip: Press Alt for File/Edit menu";
         menu.appendChild(hint);
         document.body.appendChild(menu);
-        document.addEventListener("click", (e) => {
-          if (!menu.hidden && !menu.contains(e.target) && e.target !== btn) {
-            menu.hidden = true;
-          }
-        });
+        const closeMenuOutside = (e) => {
+          if (menu.hidden) return;
+          const target = e.target;
+          const liveBtn = document.getElementById("oneui-menu-btn");
+          if (menu.contains(target) || liveBtn?.contains?.(target)) return;
+          menu.hidden = true;
+        };
+        window.addEventListener("pointerdown", closeMenuOutside, true);
+        window.addEventListener("keydown", (e) => {
+          if (e.key === "Escape" && !menu.hidden) menu.hidden = true;
+        }, true);
       }
       if (!btn) {
         btn = document.createElement("button");
