@@ -1,8 +1,10 @@
 <div align="center">
 
-# One UI Translucent Glass
+# One UI-tify
 
-**A lag-free, all-in-one One UI-inspired Spotify theme for Spicetify — packing the floating frosted-glass player pill, rounded translucent panels, circular cover art, and dynamic blurred album-art backdrop into a single theme optimized for smooth scrolling even on low-end laptops.**
+> **Successor to [One UI Translucent Glass (Legacy)](https://github.com/Kiyosenso/oneui-translucent-glass-spicetify):** Coming from the original v1.x Legacy theme, **One UI-tify (v2.0)** brings a complete One UI 9.5 visual & performance overhaul while keeping the signature lag-free translucent glass experience.
+
+**A lag-free, all-in-one One UI-inspired Spotify theme for Spicetify — featuring One UI 9.5 media controls, a centered One UI clock widget with live visualizer, an intertwined arched Row 1, a top-left 3-dot quick menu with a built-in Spotify update blocker, and further optimization for smooth scrolling on Windows and Linux.**
 
 ![Version](https://img.shields.io/badge/Version-v2.0-blue?style=flat-square)
 ![License](https://img.shields.io/github/license/Kiyosenso/oneui-translucent-glass-v2?style=flat-square)
@@ -12,7 +14,7 @@
 
 <br />
 
-![One UI Translucent Glass Preview](./preview.jpg)
+![One UI-tify Preview](./preview.jpg)
 
 > ⭐ **Enjoying the theme?** Drop a star on [GitHub](https://github.com/Kiyosenso/oneui-translucent-glass-v2) so more people can discover it in Spicetify Marketplace!
 
@@ -28,7 +30,19 @@
 
 ---
 
-## ✨ Highlights
+## 🆕 What's New in v2.0 (Upgrading from Legacy)
+
+| Feature | Details |
+| :--- | :--- |
+| **One UI 9.5 Media Controls & Bottom Bar** | Redesigned floating frosted-glass player pill with circular One UI 9.5 playback buttons, a smooth 30fps wavy seekbar, and symmetrical **Prev** / **Next** side pills — plus improved cross-platform translucency for Linux & Windows. |
+| **Centered One UI Clock & Visualizer** | System clock widget centered cleanly below Row 1 with a Samsung lockscreen-inspired aurora visualizer that reacts to active playback. |
+| **Intertwined Arched Row 1** | 8-column arched quick-access cards suspended along a curved string with hover-only marquee scrolling for long titles. |
+| **3-Dot Quick Menu + Block Spotify Updates** | Minimal borderless top-left 3-dot menu (`Settings`, `Reload Spotify`, `Fullscreen`, and **Block Spotify Updates** with ready-to-copy PowerShell commands & instructions) that closes cleanly on any outside click or `Esc`. |
+| **Further Optimized** | Lighter rendering, reduced hover/animation overhead, no scroll-container blur stutter, and Linux/Windows image & compositor compatibility fixes. |
+
+---
+
+## ✨ Core Highlights
 
 | Feature | Details |
 | :--- | :--- |
@@ -43,7 +57,7 @@
 
 ## ⚡ Why It's Lag-Free
 
-Most glassmorphism Spotify themes apply live `backdrop-filter: blur(...)` across huge scrolling sidebars, tracklists, and sticky headers — forcing Chromium to re-blur pixels every single scroll frame and causing noticeable lag. **One UI Translucent Glass avoids that completely:**
+Most glassmorphism Spotify themes apply live `backdrop-filter: blur(...)` across huge scrolling sidebars, tracklists, and sticky headers — forcing Chromium to re-blur pixels every single scroll frame and causing noticeable lag. **One UI-tify avoids that completely:**
 
 - **Single Static GPU Backdrop (`#oneui-full-glass-bg`):** Blurs the album artwork once on a fixed `translateZ(0)` layer behind the UI instead of re-blurring on scroll containers.
 - **Zero Live Blur on Scroll & Sticky Headers:** The left sidebar, main feed, right Now Playing view, and sticky tracklist headers use lightweight translucent fills (`backdrop-filter: none`) so 1,000+ track playlists scroll smoothly.
@@ -54,7 +68,7 @@ Most glassmorphism Spotify themes apply live `backdrop-filter: blur(...)` across
 ## 📦 Installation
 
 ### Method 1 — One-Line PowerShell Install (Windows, No Spicetify Required)
-Automatically installs Spicetify (if not already installed), downloads **One UI Translucent Glass**, and applies it to Spotify:
+Automatically installs Spicetify (if not already installed), downloads **One UI-tify**, and applies it to Spotify:
 
 ```powershell
 irm "https://raw.githubusercontent.com/Kiyosenso/oneui-translucent-glass-v2/main/install.ps1" | iex

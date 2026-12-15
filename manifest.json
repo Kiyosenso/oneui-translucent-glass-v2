@@ -1,7 +1,7 @@
 [
   {
-    "name": "One UI Translucent Glass v2",
-    "description": "Lag-free, One UI-inspired translucent glass theme for Spicetify — floating frosted player pill, rounded panels, circular cover art, and dynamic album-art backdrop built for smooth scrolling on any PC.",
+    "name": "One UI-tify",
+    "description": "Successor to One UI Translucent Glass (Legacy) — One UI 9.5 media controls, centered clock with audio visualizer, intertwined arched Row 1, 3-dot quick menu with Block Spotify Updates, and further lag-free optimization.",
     "preview": "preview.jpg",
     "readme": "README.md",
     "usercss": "user.css",
