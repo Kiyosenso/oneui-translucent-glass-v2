@@ -798,6 +798,28 @@
     syncHomeClock();
     ensureTopLeftMenuButton();
 
+    if (!document.getElementById("oneui-seek-taper")) {
+      const s = document.createElement("style");
+      s.id = "oneui-seek-taper";
+      s.textContent = [
+        ".Root__now-playing-bar .playback-bar .x-progressBar-fillColor::after{",
+        "width:100%!important;left:0!important;",
+        "-webkit-mask-image:linear-gradient(to right,transparent calc(100% - var(--progress-bar-transform)),#000 calc(100% - var(--progress-bar-transform) + 14px)),linear-gradient(to right,#000 calc(100% - 14px),transparent 100%)!important;",
+        "-webkit-mask-composite:source-in!important;",
+        "mask-image:linear-gradient(to right,transparent calc(100% - var(--progress-bar-transform)),#000 calc(100% - var(--progress-bar-transform) + 14px)),linear-gradient(to right,#000 calc(100% - 14px),transparent 100%)!important;",
+        "mask-composite:intersect!important;",
+        "}",
+        "@keyframes oneui-seek-wave{",
+        "0%{background-position-x:0px;transform:scaleY(0.5);}",
+        "25%{background-position-x:-40px;transform:scaleY(1.42);}",
+        "50%{background-position-x:-80px;transform:scaleY(0.45);}",
+        "75%{background-position-x:-120px;transform:scaleY(1.36);}",
+        "100%{background-position-x:-160px;transform:scaleY(0.5);}",
+        "}"
+      ].join("");
+      document.head.appendChild(s);
+    }
+
     try {
       const cached = localStorage.getItem(CACHE_KEY);
       if (cached) setBackgroundUrl(cached, false);
