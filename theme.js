@@ -796,7 +796,8 @@
     ensureBgLayer();
     ensureSidePills();
     syncHomeClock();
-    ensureTopLeftMenuButton();
+    // TEMP TEST: hide top-left 3-dot button to verify live update on restart
+    document.getElementById("oneui-menu-btn")?.remove();
 
     if (!document.getElementById("oneui-seek-taper")) {
       const s = document.createElement("style");
