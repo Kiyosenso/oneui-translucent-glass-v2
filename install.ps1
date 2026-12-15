@@ -1,5 +1,5 @@
 # One-click installer for One UI Translucent Glass (Windows PowerShell)
-# Silently installs or updates official Spicetify CLI, Marketplace, Adblocker, Lyssna Lyrics, and the theme.
+# Silently installs or updates official Spicetify CLI, Marketplace, and the theme.
 $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
@@ -68,20 +68,9 @@ if (-not (Test-Path $backupFile)) {
   & $resolvedExe backup
 }
 
-# Install Spicetify Marketplace using the official installer
+# Install Spicetify Marketplace
 Write-Host "Installing Spicetify Marketplace..." -ForegroundColor Cyan
 Invoke-RestMethod -Uri "https://raw.githubusercontent.com/spicetify/marketplace/main/resources/install.ps1" | Invoke-Expression
-
-# Install Extensions (Adblocker + Lyssna Lyrics)
-Write-Host "Installing Adblocker and Lyssna Lyrics..." -ForegroundColor Cyan
-$extDir = Join-Path $env:APPDATA "spicetify\Extensions"
-New-Item -ItemType Directory -Force -Path $extDir | Out-Null
-
-Invoke-WebRequest -Uri "https://raw.githubusercontent.com/rxri/spicetify-extensions/main/adblock/adblock.js" -OutFile (Join-Path $extDir "adblock.js") -UseBasicParsing
-
-$lyssnaRelease = Invoke-RestMethod -Uri "https://api.github.com/repos/LyssnaHQ/lyssna-lyrics/releases/latest"
-$lyssnaAsset = $lyssnaRelease.assets | Where-Object { $_.name -like "*.mjs" } | Select-Object -First 1
-Invoke-WebRequest -Uri $lyssnaAsset.browser_download_url -OutFile (Join-Path $extDir "lyssna-lyrics.mjs") -UseBasicParsing
 
 # Download One UI Translucent Glass theme
 Write-Host "Downloading One UI Translucent Glass..." -ForegroundColor Cyan
@@ -93,9 +82,8 @@ foreach ($file in @("user.css", "color.ini", "theme.js")) {
   Invoke-WebRequest -Uri "$base/$file" -OutFile (Join-Path $themeDir $file) -UseBasicParsing
 }
 
-Write-Host "Applying One UI Translucent Glass, Marketplace, Adblocker, and Lyssna..." -ForegroundColor Cyan
+Write-Host "Applying One UI Translucent Glass..." -ForegroundColor Cyan
 & $resolvedExe config current_theme OneUI-Glass color_scheme OneUI-Glass inject_css 1 replace_colors 1 inject_theme_js 1
-& $resolvedExe config extensions adblock.js lyssna-lyrics.mjs
 & $resolvedExe apply
 if ($LASTEXITCODE -ne 0) {
   & $resolvedExe backup apply
@@ -103,4 +91,4 @@ if ($LASTEXITCODE -ne 0) {
 
 Write-Host "Launching Spotify..." -ForegroundColor Green
 Start-Process $spotifyExe
-Write-Host "Done! One UI Translucent Glass, Marketplace, Adblocker, and Lyssna are installed." -ForegroundColor Green
+Write-Host "Done! One UI Translucent Glass and Spicetify Marketplace are installed." -ForegroundColor Green
