@@ -68,22 +68,9 @@ if (-not (Test-Path $backupFile)) {
   & $resolvedExe backup
 }
 
-# Install Spicetify Marketplace
+# Install Spicetify Marketplace using the official installer
 Write-Host "Installing Spicetify Marketplace..." -ForegroundColor Cyan
-$marketplaceDir = Join-Path $env:APPDATA "spicetify\CustomApps\marketplace"
-$mpRelease = Invoke-RestMethod -Uri "https://api.github.com/repos/spicetify/marketplace/releases/latest"
-$mpAsset = $mpRelease.assets | Where-Object { $_.name -like "*.zip" } | Select-Object -First 1
-$mpZip = Join-Path ([IO.Path]::GetTempPath()) "spicetify-marketplace.zip"
-$mpExtract = Join-Path ([IO.Path]::GetTempPath()) "spicetify-marketplace-extract"
-Invoke-WebRequest -Uri $mpAsset.browser_download_url -OutFile $mpZip -UseBasicParsing
-if (Test-Path $mpExtract) { Remove-Item -Recurse -Force $mpExtract }
-Expand-Archive -Path $mpZip -DestinationPath $mpExtract -Force
-if (Test-Path $marketplaceDir) { Remove-Item -Recurse -Force $marketplaceDir }
-New-Item -ItemType Directory -Force -Path $marketplaceDir | Out-Null
-$innerDir = Get-ChildItem -Path $mpExtract -Directory | Select-Object -First 1
-$sourceDir = if ($innerDir -and -not (Test-Path (Join-Path $mpExtract "manifest.json"))) { $innerDir.FullName } else { $mpExtract }
-Copy-Item -Path (Join-Path $sourceDir "*") -Destination $marketplaceDir -Recurse -Force
-Remove-Item -Path $mpZip, $mpExtract -Recurse -Force -ErrorAction SilentlyContinue
+Invoke-RestMethod -Uri "https://raw.githubusercontent.com/spicetify/marketplace/main/resources/install.ps1" | Invoke-Expression
 
 # Install Extensions (Adblocker + Lyssna Lyrics)
 Write-Host "Installing Adblocker and Lyssna Lyrics..." -ForegroundColor Cyan
@@ -108,7 +95,6 @@ foreach ($file in @("user.css", "color.ini", "theme.js")) {
 
 Write-Host "Applying One UI Translucent Glass, Marketplace, Adblocker, and Lyssna..." -ForegroundColor Cyan
 & $resolvedExe config current_theme OneUI-Glass color_scheme OneUI-Glass inject_css 1 replace_colors 1 inject_theme_js 1
-& $resolvedExe config custom_apps marketplace
 & $resolvedExe config extensions adblock.js lyssna-lyrics.mjs
 & $resolvedExe apply
 if ($LASTEXITCODE -ne 0) {
