@@ -670,7 +670,7 @@
       const blockCmd =
         '$u="$env:LOCALAPPDATA\\Spotify\\Update"; Remove-Item $u -Recurse -Force -EA 0; New-Item -ItemType Directory -Force $u | Out-Null; icacls $u /deny "$($env:USERNAME):(OI)(CI)W"';
       const unblockCmd =
-        '$u="$env:LOCALAPPDATA\\Spotify\\Update"; icacls $u /remove:d $env:USERNAME; Remove-Item $u -Recurse -Force -EA 0';
+        '$u="$env:LOCALAPPDATA\\Spotify\\Update"; icacls $u /remove:d "$env:USERNAME"; Remove-Item $u -Recurse -Force -EA 0';
 
       function makeBlock(labelText, cmdText) {
         const wrap = document.createElement("div");
