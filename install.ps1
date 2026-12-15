@@ -1,5 +1,5 @@
 # One-click installer for One UI Translucent Glass (Windows PowerShell)
-# Silently installs official Spicetify CLI if missing, downloads the theme, and applies it.
+# Silently installs or updates official Spicetify CLI, downloads the theme, and applies it.
 $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
@@ -49,6 +49,9 @@ if (-not $resolvedExe) {
   }
   $resolvedExe = $spicetifyExe
   Write-Host "Spicetify v$ver installed!" -ForegroundColor Green
+} else {
+  Write-Host "Spicetify CLI found at $resolvedExe. Checking for updates..." -ForegroundColor Cyan
+  & $resolvedExe update
 }
 
 Write-Host "Closing Spotify cleanly before patching..." -ForegroundColor Cyan
