@@ -90,11 +90,12 @@ div[data-testid="main-view-container"] {
 /* Bottom clearance for compact floating player pill */
 .Root__main-view .main-view-container__scroll-node-child,
 .Root__main-view [data-overlayscrollbars-contents],
+.Root__main-view [data-testid="settings-page"],
 .Root__right-sidebar .os-content,
 .Root__right-sidebar [data-overlayscrollbars-contents],
 .Root__nav-bar .os-content,
 .Root__nav-bar [data-overlayscrollbars-contents] {
-  padding-bottom: 106px !important;
+  padding-bottom: 124px !important;
 }
 
 /* Smooth smoked-glass topBar gradient in main view so scrolled album/playlist titles stay readable without live blur */
