@@ -485,7 +485,21 @@
           const maxBtn = makeBtn("max", "Maximize", () =>
             focusClient.setWindowState?.({ state: winState === "maximized" ? 1 : 2 })
           );
-          const closeBtn = makeBtn("close", "Close", () => focusClient.closeWindow?.({}));
+          const closeBtn = makeBtn("close", "Close", async () => {
+            try {
+              const settingsApi = resolvePlatformApi("SettingsAPI");
+              const shouldMinimize = await settingsApi?.startupBehaviour?.closeToTray?.getValue?.();
+              if (shouldMinimize) {
+                try {
+                  await focusClient.setWindowState?.({ state: 4 });
+                } catch (_) {
+                  focusClient.setWindowState?.({ state: 3 });
+                }
+                return;
+              }
+            } catch (_) {}
+            focusClient.closeWindow?.({});
+          });
           wrap.append(minBtn, maxBtn, closeBtn);
           document.body.appendChild(wrap);
         }
@@ -533,6 +547,11 @@
 
   let lastClockKey = "";
   let lastClockMinute = -1;
+  let lastMarqueeHost = null;
+  let cachedLocale = "";
+  let cachedTimeFmt = null;
+  let cachedDayFmt = null;
+  let cachedDateFmt = null;
 
   function syncRow1Marquee(host) {
     if (!host) return;
@@ -553,14 +572,16 @@
       const minuteBucket = Math.floor(now.getTime() / 60000);
       let widget = document.getElementById("oneui-home-clock");
       if (widget && widget.isConnected && minuteBucket === lastClockMinute && lastClockKey) {
-        syncRow1Marquee(widget.parentElement);
         return true;
       }
 
       const host = document.querySelector('[data-testid="home-page"] .view-homeShortcutsGrid-shortcuts');
       if (!host) return false;
 
-      syncRow1Marquee(host);
+      if (host !== lastMarqueeHost) {
+        syncRow1Marquee(host);
+        lastMarqueeHost = host;
+      }
 
       if (!widget || widget.parentElement !== host) {
         if (!widget) {
@@ -614,13 +635,22 @@
         lastClockKey = "";
       }
 
-      const hours24 = now.getHours();
-      const ampm = hours24 >= 12 ? "PM" : "AM";
-      const hours12 = hours24 % 12 || 12;
-      const mins = String(now.getMinutes()).padStart(2, "0");
-      const timeStr = `${hours12}:${mins}`;
-      const dayStr = now.toLocaleDateString(undefined, { weekday: "long" });
-      const dateStr = now.toLocaleDateString(undefined, { month: "long", day: "numeric" });
+      const locale = window.Spicetify?.Locale?.getLocale?.() || document.documentElement.lang || navigator.language || "";
+      if (locale !== cachedLocale || !cachedTimeFmt) {
+        cachedLocale = locale;
+        const loc = locale || undefined;
+        cachedTimeFmt = new Intl.DateTimeFormat(loc, { hour: "numeric", minute: "2-digit" });
+        cachedDayFmt = new Intl.DateTimeFormat(loc, { weekday: "long" });
+        cachedDateFmt = new Intl.DateTimeFormat(loc, { month: "long", day: "numeric" });
+      }
+      const parts = cachedTimeFmt.formatToParts(now);
+      const hrPart = parts.find((p) => p.type === "hour")?.value || String(now.getHours());
+      const minPart = parts.find((p) => p.type === "minute")?.value || String(now.getMinutes()).padStart(2, "0");
+      const ampm = (parts.find((p) => p.type === "dayPeriod")?.value || "").toUpperCase();
+      const timeStr = `${hrPart}:${minPart}`;
+      const rawDay = cachedDayFmt.format(now);
+      const dayStr = rawDay ? rawDay.charAt(0).toLocaleUpperCase(locale || undefined) + rawDay.slice(1) : rawDay;
+      const dateStr = cachedDateFmt.format(now);
       const key = `${timeStr}|${ampm}|${dayStr}|${dateStr}`;
       lastClockMinute = minuteBucket;
       if (key === lastClockKey) return true;
@@ -798,27 +828,63 @@
     syncHomeClock();
     ensureTopLeftMenuButton();
 
-    if (!document.getElementById("oneui-seek-taper")) {
-      const s = document.createElement("style");
-      s.id = "oneui-seek-taper";
-      s.textContent = [
-        ".Root__now-playing-bar .playback-bar .x-progressBar-fillColor::after{",
-        "width:100%!important;left:0!important;",
-        "-webkit-mask-image:linear-gradient(to right,transparent calc(100% - var(--progress-bar-transform)),#000 calc(100% - var(--progress-bar-transform) + 14px)),linear-gradient(to right,#000 calc(100% - 14px),transparent 100%)!important;",
-        "-webkit-mask-composite:source-in!important;",
-        "mask-image:linear-gradient(to right,transparent calc(100% - var(--progress-bar-transform)),#000 calc(100% - var(--progress-bar-transform) + 14px)),linear-gradient(to right,#000 calc(100% - 14px),transparent 100%)!important;",
-        "mask-composite:intersect!important;",
-        "}",
-        "@keyframes oneui-seek-wave{",
-        "0%{background-position-x:0px;transform:scaleY(0.5);}",
-        "25%{background-position-x:-40px;transform:scaleY(1.42);}",
-        "50%{background-position-x:-80px;transform:scaleY(0.45);}",
-        "75%{background-position-x:-120px;transform:scaleY(1.36);}",
-        "100%{background-position-x:-160px;transform:scaleY(0.5);}",
-        "}"
-      ].join("");
-      document.head.appendChild(s);
+    const syncFullscreenOverlay = () => {
+      const npb = document.querySelector(".Root__now-playing-bar");
+      if (!npb) {
+        document.documentElement.classList.remove("oneui-fullscreen-active");
+        return;
+      }
+      const npbStyle = getComputedStyle(npb);
+      const rect = npb.getBoundingClientRect();
+      const hiddenBar =
+        npbStyle.display === "none" ||
+        npbStyle.visibility === "hidden" ||
+        npbStyle.opacity === "0" ||
+        rect.height === 0;
+      let coveredByOverlay = false;
+      if (!hiddenBar && rect.width > 0 && rect.height > 0) {
+        const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+        coveredByOverlay = Boolean(
+          hit &&
+          hit !== document.documentElement &&
+          hit !== document.body &&
+          !npb.contains(hit) &&
+          !hit.contains(npb)
+        );
+      }
+      document.documentElement.classList.toggle("oneui-fullscreen-active", hiddenBar || coveredByOverlay);
+    };
+    let overlaySyncTimers = [];
+    const scheduleOverlaySync = () => {
+      for (const id of overlaySyncTimers) clearTimeout(id);
+      const maybeOverlay =
+        document.documentElement.classList.contains("oneui-fullscreen-active") ||
+        Boolean(document.fullscreenElement || document.querySelector("#SpicyLyricsPage, .SpicyLyricsPage, .SpicyLyricsScrollContainer, .BeautifulLyricsPage"));
+      const delays = maybeOverlay ? [80, 250, 550] : [100];
+      overlaySyncTimers = delays.map((ms) => setTimeout(syncFullscreenOverlay, ms));
+    };
+    syncFullscreenOverlay();
+    let historyBound = false;
+    function bindHistoryListeners() {
+      if (historyBound) return true;
+      const history = Spicetify?.Platform?.History;
+      if (!history?.listen) return false;
+      historyBound = true;
+      try { history.listen(scheduleOverlaySync); } catch (_) {}
+      try {
+        history.listen(() => {
+          ensureBgLayer();
+          ensureSidePills();
+          if (!wcInitialized) initCustomWindowControls();
+          ensureHomeClockInstant();
+        });
+      } catch (_) {}
+      return true;
     }
+
+    document.addEventListener("fullscreenchange", scheduleOverlaySync);
+    document.addEventListener("click", scheduleOverlaySync, true);
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") scheduleOverlaySync(); }, true);
 
     try {
       const cached = localStorage.getItem(CACHE_KEY);
@@ -834,54 +900,56 @@
       Spicetify.Events.platformLoaded.on(() => {
         initCustomWindowControls();
         bindQueueListeners();
+        bindHistoryListeners();
         scheduleSidePillsUpdate();
         syncHomeClock();
       });
     }
 
     let homeObserver = null;
-    function ensureHomeClockInstant() {
-      if (syncHomeClock()) {
-        if (homeObserver) {
-          homeObserver.disconnect();
-          homeObserver = null;
-        }
-        return;
+    let homeObserverTimer = null;
+    let homeBurstTimers = [];
+    function stopHomeClockWatch() {
+      if (homeObserver) {
+        homeObserver.disconnect();
+        homeObserver = null;
       }
-      if (homeObserver) return;
+      if (homeObserverTimer) {
+        clearTimeout(homeObserverTimer);
+        homeObserverTimer = null;
+      }
+      if (homeBurstTimers.length) {
+        homeBurstTimers.forEach((id) => clearTimeout(id));
+        homeBurstTimers = [];
+      }
+    }
+    function ensureHomeClockInstant() {
+      stopHomeClockWatch();
+      if (syncHomeClock()) return;
       const root = document.querySelector(".Root__main-view") || document.body;
       if (!root) return;
       homeObserver = new MutationObserver(() => {
-        if (syncHomeClock() && homeObserver) {
-          homeObserver.disconnect();
-          homeObserver = null;
-        }
+        if (syncHomeClock()) stopHomeClockWatch();
       });
       homeObserver.observe(root, { childList: true, subtree: true });
-      setTimeout(() => {
-        if (homeObserver) {
-          homeObserver.disconnect();
-          homeObserver = null;
-        }
-      }, 2000);
+      [16, 50, 120, 250, 500].forEach((ms) => {
+        homeBurstTimers.push(setTimeout(() => {
+          if (syncHomeClock()) stopHomeClockWatch();
+        }, ms));
+      });
+      homeObserverTimer = setTimeout(stopHomeClockWatch, 3500);
     }
 
-    if (Spicetify?.Platform?.History?.listen) {
-      Spicetify.Platform.History.listen(() => {
-        ensureBgLayer();
-        ensureSidePills();
-        if (!wcInitialized) initCustomWindowControls();
-        ensureHomeClockInstant();
-      });
-    }
+    bindHistoryListeners();
 
     let checks = 0;
     function waitForReady() {
       const artDone = hasLiveTrack || updateArt();
       if (!queueBound) bindQueueListeners();
       if (!wcInitialized) initCustomWindowControls();
+      if (!historyBound) bindHistoryListeners();
       syncHomeClock();
-      if (artDone && queueBound && wcInitialized && ensureTopLeftMenuButton() || checks++ >= 50) return;
+      if (artDone && queueBound && wcInitialized && historyBound && ensureTopLeftMenuButton() || checks++ >= 50) return;
       setTimeout(waitForReady, 200);
     }
     waitForReady();
@@ -889,7 +957,7 @@
     setInterval(() => {
       if (document.visibilityState !== "hidden") {
         syncPlayingClass();
-        updateSidePills();
+        if (!queueBound) updateSidePills();
         syncHomeClock();
       }
     }, 1000);

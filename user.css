@@ -12,15 +12,18 @@
 /* Full-window blurred album-art backdrop (GPU-composited) */
 #oneui-full-glass-bg {
   position: fixed;
-  inset: -40px;
+  left: 50%;
+  top: 50%;
+  width: 56vw;
+  height: 56vh;
   z-index: 0;
   pointer-events: none;
   background-color: #09090d;
   background-image: var(--oneui-glass-art);
   background-size: cover;
   background-position: center;
-  filter: blur(38px) saturate(1.5) brightness(0.62);
-  transform: translateZ(0) scale(1.08);
+  filter: blur(19px) saturate(1.5) brightness(0.62);
+  transform: translate3d(-50%, -50%, 0) scale(2);
 }
 
 /* Transparent shell & layout spacing */
@@ -255,7 +258,7 @@ html:not(#oneui-a):not(#oneui-b):not(#oneui-c) .Root__main-view .main-trackList-
   margin: 0 !important;
   border-radius: 999px !important;
   box-sizing: border-box !important;
-  z-index: 9999 !important;
+  z-index: 100 !important;
   display: none !important;
   align-items: center !important;
   gap: 10px !important;
@@ -263,8 +266,8 @@ html:not(#oneui-a):not(#oneui-b):not(#oneui-c) .Root__main-view .main-trackList-
   text-align: left !important;
   color: #ffffff !important;
   background: rgba(32, 32, 38, 0.42) !important;
-  backdrop-filter: blur(36px) saturate(200%) brightness(1.08) !important;
-  -webkit-backdrop-filter: blur(36px) saturate(200%) brightness(1.08) !important;
+  backdrop-filter: blur(18px) saturate(180%) brightness(1.08) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(180%) brightness(1.08) !important;
   border: 1px solid rgba(255, 255, 255, 0.22) !important;
   box-shadow:
     inset 0 1px 1px rgba(255, 255, 255, 0.28),
@@ -286,6 +289,11 @@ html:not(#oneui-a):not(#oneui-b):not(#oneui-c) .Root__main-view .main-trackList-
 html.oneui-has-prev-playing #oneui-prev-playing,
 html.oneui-has-next-playing #oneui-next-playing {
   display: flex !important;
+}
+
+html.oneui-fullscreen-active #oneui-prev-playing,
+html.oneui-fullscreen-active #oneui-next-playing {
+  display: none !important;
 }
 
 #oneui-prev-playing:hover,
@@ -360,23 +368,36 @@ html.oneui-has-next-playing #oneui-next-playing {
   margin: 0 auto !important;
   padding: 0 !important;
   border-radius: 999px !important;
-  overflow: hidden !important;
+  overflow: visible !important;
   box-sizing: border-box !important;
-  z-index: 9999 !important;
+  z-index: 100 !important;
   --npb-shared-background: transparent !important;
   --npb-shared-border-radius: 999px !important;
   --background-base: transparent !important;
   --background-elevated-base: transparent !important;
   --spice-player: transparent !important;
-  background: rgba(32, 32, 38, 0.42) !important;
-  backdrop-filter: blur(36px) saturate(200%) brightness(1.08) !important;
-  -webkit-backdrop-filter: blur(36px) saturate(200%) brightness(1.08) !important;
+  isolation: isolate !important;
+  background: transparent !important;
   border: 1px solid rgba(255, 255, 255, 0.22) !important;
   box-shadow:
     inset 0 1px 1px rgba(255, 255, 255, 0.28),
     inset 0 -1px 1px rgba(255, 255, 255, 0.06),
     0 14px 40px rgba(0, 0, 0, 0.45) !important;
 }
+
+.Root__now-playing-bar::before {
+  content: "" !important;
+  position: absolute !important;
+  inset: 0 !important;
+  border-radius: inherit !important;
+  overflow: hidden !important;
+  z-index: -1 !important;
+  pointer-events: none !important;
+  background: rgba(32, 32, 38, 0.42) !important;
+  backdrop-filter: blur(18px) saturate(180%) brightness(1.08) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(180%) brightness(1.08) !important;
+}
+
 
 @media (max-width: 1360px) {
   #oneui-prev-playing,
@@ -423,6 +444,7 @@ html.oneui-has-next-playing #oneui-next-playing {
   background: transparent !important;
   background-color: transparent !important;
   background-image: none !important;
+  overflow: hidden !important;
   box-sizing: border-box !important;
 }
 
@@ -616,6 +638,15 @@ html.oneui-has-next-playing #oneui-next-playing {
   height: 22px !important;
   margin-top: 3.7px !important;
   align-items: center !important;
+  contain: layout style paint !important;
+}
+
+.Root__now-playing-bar .playback-bar [data-testid="playback-position"] {
+  transform: translateY(1.5px) !important;
+}
+
+.Root__now-playing-bar .playback-bar [data-testid="playback-duration"] {
+  transform: translateY(-0.5px) !important;
 }
 
 .Root__now-playing-bar .playback-bar .progress-bar {
@@ -623,6 +654,7 @@ html.oneui-has-next-playing #oneui-next-playing {
   --progress-bar-radius: 999px !important;
   --bg-color: transparent !important;
   height: 22px !important;
+  overflow: visible !important;
 }
 
 .Root__now-playing-bar .playback-bar .x-progressBar-progressBarBg {
@@ -630,11 +662,11 @@ html.oneui-has-next-playing #oneui-next-playing {
   background: transparent !important;
   background-color: transparent !important;
   border-radius: 0 !important;
-  contain: layout style !important;
-  transform: translateY(-50%) translateZ(0) !important;
+  transform: translateY(-50%) !important;
 }
 
 .Root__now-playing-bar .playback-bar .x-progressBar-progressBarTrack {
+  contain: layout style !important;
   position: absolute !important;
   inset: 0 !important;
   top: 0 !important;
@@ -653,6 +685,7 @@ html.oneui-has-next-playing #oneui-next-playing {
 }
 
 .Root__now-playing-bar .playback-bar .x-progressBar-sliderArea {
+  contain: layout style !important;
   position: absolute !important;
   inset: 0 !important;
   height: 22px !important;
@@ -666,27 +699,9 @@ html.oneui-has-next-playing #oneui-next-playing {
   display: none !important;
 }
 
-@property --progress-bar-transform {
-  inherits: true;
-  initial-value: 0%;
-  syntax: '<percentage>';
-}
-
-.Root__now-playing-bar .playback-bar .progress-bar {
-  transition: --progress-bar-transform 1s linear !important;
-}
-
-.Root__now-playing-bar .playback-bar .progress-bar:hover,
-.Root__now-playing-bar .playback-bar .progress-bar:active,
-.Root__now-playing-bar .playback-bar .progress-bar--isDragging,
-.Root__now-playing-bar .playback-bar .iNCn2tQ_REjxhoW8H3lu .progress-bar {
-  transition: none !important;
-  transition-duration: 0s !important;
-}
-
 .Root__now-playing-bar .playback-bar .x-progressBar-fillColor {
-  position: absolute !important;
-  inset: 0 !important;
+  position: relative !important;
+  width: 100% !important;
   height: 22px !important;
   border-radius: 0 !important;
   overflow: hidden !important;
@@ -698,8 +713,6 @@ html.oneui-has-next-playing #oneui-next-playing {
     #e24735 calc(50% + 1.25px),
     transparent calc(50% + 1.25px)
   ) !important;
-  will-change: transform !important;
-  transition: none !important;
 }
 
 .Root__now-playing-bar .playback-bar .x-progressBar-fillColor::after {
@@ -707,29 +720,21 @@ html.oneui-has-next-playing #oneui-next-playing {
   position: absolute !important;
   left: 0 !important;
   top: -2px !important;
-  width: 100% !important;
+  width: calc(100% + 160px) !important;
   height: 13px !important;
   pointer-events: none !important;
-  will-change: transform, background-position-x !important;
+  will-change: transform !important;
   transform-origin: 0 100% !important;
   background-color: transparent !important;
   background-repeat: repeat-x !important;
   background-position: 0 bottom !important;
   background-size: 160px 13px !important;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 13' preserveAspectRatio='none'%3E%3Cpath d='M0 13 Q20 0.4 40 13 Q62 3.2 84 13 Q106 0.3 128 13 Q144 3.8 160 13 Z' fill='rgba(226,71,53,0.94)'/%3E%3Cpath d='M8 13 Q28 2 48 13 Q70 1 92 13 Q116 2.8 140 13 Q150 5.5 160 13 Z' fill='rgba(255,168,94,0.9)'/%3E%3Cpath d='M16 13 Q38 1 60 13 Q86 3.5 112 13 Q136 1.5 160 13 Z' fill='rgba(195,212,228,0.75)'/%3E%3C/svg%3E") !important;
-  -webkit-mask-image:
-    linear-gradient(to right, transparent calc(100% - var(--progress-bar-transform)), #000 calc(100% - var(--progress-bar-transform) + 14px)),
-    linear-gradient(to right, #000 calc(100% - 14px), transparent 100%) !important;
-  -webkit-mask-composite: source-in !important;
-  mask-image:
-    linear-gradient(to right, transparent calc(100% - var(--progress-bar-transform)), #000 calc(100% - var(--progress-bar-transform) + 14px)),
-    linear-gradient(to right, #000 calc(100% - 14px), transparent 100%) !important;
-  mask-composite: intersect !important;
 }
 
 html:not(.oneui-is-playing) .Root__now-playing-bar .playback-bar .x-progressBar-fillColor::after {
   animation: none !important;
-  transform: scaleY(0.2) !important;
+  transform: translate3d(0, 0, 0) scaleY(0.2) !important;
 }
 
 html.oneui-is-playing .Root__now-playing-bar .playback-bar .x-progressBar-fillColor::after {
@@ -737,27 +742,44 @@ html.oneui-is-playing .Root__now-playing-bar .playback-bar .x-progressBar-fillCo
 }
 
 @keyframes oneui-seek-wave {
-  0% { background-position-x: 0px; transform: scaleY(0.5); }
-  25% { background-position-x: -40px; transform: scaleY(1.42); }
-  50% { background-position-x: -80px; transform: scaleY(0.45); }
-  75% { background-position-x: -120px; transform: scaleY(1.36); }
-  100% { background-position-x: -160px; transform: scaleY(0.5); }
+  0% { transform: translate3d(0, 0, 0) scaleY(0.5); }
+  25% { transform: translate3d(-40px, 0, 0) scaleY(1.42); }
+  50% { transform: translate3d(-80px, 0, 0) scaleY(0.45); }
+  75% { transform: translate3d(-120px, 0, 0) scaleY(1.36); }
+  100% { transform: translate3d(-160px, 0, 0) scaleY(0.5); }
 }
 
 .Root__now-playing-bar .playback-bar .progress-bar__slider {
-  display: flex !important;
+  display: block !important;
   opacity: 1 !important;
   top: 50% !important;
   bottom: auto !important;
-  transform: translateY(-50%) translateZ(0) !important;
-  will-change: left, transform !important;
+  left: 0 !important;
+  width: 100% !important;
+  height: 22px !important;
+  margin-left: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  pointer-events: none !important;
+  transform: translateX(calc(0% - (100% - var(--progress-bar-transform)))) translateY(-50%) !important;
+  will-change: transform !important;
+}
+
+.Root__now-playing-bar .playback-bar .progress-bar__slider::after {
+  content: "" !important;
+  display: block !important;
+  position: absolute !important;
+  right: -6.5px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  box-sizing: border-box !important;
   width: 13px !important;
   height: 13px !important;
-  margin-left: -6px !important;
+  border-radius: 50% !important;
   background-color: #d93b2b !important;
   border: 2.5px solid #ffffff !important;
   box-shadow: 0 0 0 2px rgba(217, 59, 43, 0.35) !important;
-  transition: none !important;
 }
 
 .Root__now-playing-bar .main-nowPlayingBar-right {
@@ -1129,6 +1151,7 @@ html.oneui-is-playing .Root__now-playing-bar .playback-bar .x-progressBar-fillCo
 /* Samsung One UI-style centered frosted system clock widget below Row 1 arch */
 #oneui-home-clock {
   position: relative !important;
+  contain: layout style paint !important;
   overflow: hidden !important;
   display: flex !important;
   align-items: center !important;
@@ -1172,6 +1195,7 @@ html.oneui-is-playing #oneui-home-clock .oneui-clock-visualizer {
 }
 
 #oneui-home-clock .oneui-vis-wave {
+  will-change: transform !important;
   position: absolute !important;
   top: -15% !important;
   bottom: -15% !important;
@@ -1218,27 +1242,27 @@ html.oneui-is-playing #oneui-home-clock .oneui-vis-wave {
 }
 
 @keyframes oneui-vis-w1 {
-  0% { transform: translateX(-4px) scaleY(0.45); }
-  50% { transform: translateX(6px) scaleY(1.05); }
-  100% { transform: translateX(-2px) scaleY(0.65); }
+  0% { transform: translate3d(-4px, 0, 0) scaleY(0.45); }
+  50% { transform: translate3d(6px, 0, 0) scaleY(1.05); }
+  100% { transform: translate3d(-2px, 0, 0) scaleY(0.65); }
 }
 
 @keyframes oneui-vis-w2 {
-  0% { transform: translateX(5px) scaleY(0.9); }
-  50% { transform: translateX(-6px) scaleY(0.5); }
-  100% { transform: translateX(3px) scaleY(1.1); }
+  0% { transform: translate3d(5px, 0, 0) scaleY(0.9); }
+  50% { transform: translate3d(-6px, 0, 0) scaleY(0.5); }
+  100% { transform: translate3d(3px, 0, 0) scaleY(1.1); }
 }
 
 @keyframes oneui-vis-w3 {
-  0% { transform: translateX(-5px) scaleY(0.6); }
-  50% { transform: translateX(4px) scaleY(1.08); }
-  100% { transform: translateX(-3px) scaleY(0.45); }
+  0% { transform: translate3d(-5px, 0, 0) scaleY(0.6); }
+  50% { transform: translate3d(4px, 0, 0) scaleY(1.08); }
+  100% { transform: translate3d(-3px, 0, 0) scaleY(0.45); }
 }
 
 @keyframes oneui-vis-w4 {
-  0% { transform: translateX(4px) scaleY(0.75); }
-  50% { transform: translateX(-5px) scaleY(0.45); }
-  100% { transform: translateX(2px) scaleY(0.95); }
+  0% { transform: translate3d(4px, 0, 0) scaleY(0.75); }
+  50% { transform: translate3d(-5px, 0, 0) scaleY(0.45); }
+  100% { transform: translate3d(2px, 0, 0) scaleY(0.95); }
 }
 
 #oneui-home-clock .oneui-clock-time-wrap {
@@ -1297,7 +1321,12 @@ html.oneui-is-playing #oneui-home-clock .oneui-vis-wave {
   gap: 4px !important;
 }
 
-.main-globalNav-searchInputSection,
+.main-globalNav-searchInputSection {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
 .main-topBar-searchBar input {
   border-radius: 999px !important;
   background-color: rgba(255, 255, 255, 0.08) !important;
@@ -1777,4 +1806,88 @@ html.oneui-custom-wc .Root__globalNav .main-globalNav-historyButtonsSpacer {
 
 #oneui-window-controls .oneui-wc-max[data-maximized="1"]::after {
   clip-path: polygon(53% 53%, 75% 53%, 53% 75%) !important;
+}
+
+/* Keep Spotify & Spicetify toast notifications above the floating player bar */
+.notistack-SnackbarContainer,
+.SnackbarContainer,
+[class*="SnackbarContainer"],
+[data-testid="toast"],
+.main-toast-container {
+  z-index: 10000 !important;
+  bottom: 108px !important;
+}
+
+/* Track Peek extension compatibility (only active when .track-peek is present) */
+.Root__now-playing-bar:has(.track-peek) .player-controls__buttons {
+  position: relative !important;
+}
+
+.Root__now-playing-bar:has(.track-peek) .player-controls__left,
+.Root__now-playing-bar:has(.track-peek) .player-controls__right {
+  width: 50% !important;
+  position: absolute !important;
+}
+
+.Root__now-playing-bar:has(.track-peek) .player-controls__left {
+  right: calc(50% - 8px) !important;
+}
+
+.Root__now-playing-bar:has(.track-peek) .player-controls__right {
+  left: calc(50% - 8px) !important;
+}
+
+.Root__now-playing-bar:has(.track-peek) [data-testid="control-button-skip-back"]:has(> .track-peek),
+.Root__now-playing-bar:has(.track-peek) [data-testid="control-button-skip-forward"]:has(> .track-peek) {
+  width: unset !important;
+  min-width: 0 !important;
+  flex: 0 1 178px !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  border-radius: 999px !important;
+  justify-content: flex-start !important;
+  background: rgba(18, 18, 24, 0.36) !important;
+  background-color: rgba(18, 18, 24, 0.36) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
+
+.Root__now-playing-bar:has(.track-peek) [data-testid="control-button-skip-back"]:has(> .track-peek):hover,
+.Root__now-playing-bar:has(.track-peek) [data-testid="control-button-skip-forward"]:has(> .track-peek):hover {
+  background: rgba(26, 26, 34, 0.48) !important;
+  background-color: rgba(26, 26, 34, 0.48) !important;
+}
+
+.Root__now-playing-bar:has(.track-peek) [data-testid="control-button-skip-back"]:has(> .track-peek) {
+  padding: 0 28px 0 6px !important;
+  border-top-right-radius: 0 !important;
+  border-bottom-right-radius: 0 !important;
+}
+
+.Root__now-playing-bar:has(.track-peek) [data-testid="control-button-skip-forward"]:has(> .track-peek) {
+  padding: 0 6px 0 28px !important;
+  border-top-left-radius: 0 !important;
+  border-bottom-left-radius: 0 !important;
+  justify-content: flex-end !important;
+}
+
+.Root__now-playing-bar:has(.track-peek) [data-testid="control-button-playpause"],
+.Root__now-playing-bar:has(.track-peek) .main-playButton-PlayButton {
+  z-index: 3 !important;
+  background: rgba(28, 28, 36, 0.72) !important;
+  background-color: rgba(28, 28, 36, 0.72) !important;
+  backdrop-filter: blur(18px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(160%) !important;
+}
+
+/* Keep hover tooltips readable over bright covers */
+[role="tooltip"],
+[data-encore-id="tooltip"],
+.main-tooltip-tooltip {
+  background: rgba(20, 20, 26, 0.86) !important;
+  background-color: rgba(20, 20, 26, 0.86) !important;
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45) !important;
 }
