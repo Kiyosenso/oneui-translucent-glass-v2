@@ -642,7 +642,7 @@ html.oneui-fullscreen-active #oneui-next-playing {
 }
 
 .Root__now-playing-bar .playback-bar [data-testid="playback-position"] {
-  transform: translateY(1.5px) !important;
+  transform: translateY(-0.5px) !important;
 }
 
 .Root__now-playing-bar .playback-bar [data-testid="playback-duration"] {
